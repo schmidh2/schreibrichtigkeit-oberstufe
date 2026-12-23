@@ -1662,10 +1662,11 @@ ausHash();
   var FARBEN = [['#ff5d5d', '#ffd23f', '#5ec8ff', '#ff8ad8'], ['#ffe08a', '#fff6d5', '#ffc14d', '#fff0b3'], ['#7dffb2', '#5ec8ff', '#c59bff', '#e8f6ff']];
   var palette = 0;
 
-  /* Die Sprachen der Lernpfade: Kürzel (für die Vorlesehilfe), deutscher Name, Gruß */
+  /* Die Sprachen der Lernpfade: Kürzel (für die Vorlesehilfe), deutscher Name, Gruß, Knopf */
   var GRUESSE = [
-    ['de', 'Deutsch', 'Frohe Weihnachten!'], ['en', 'Englisch', 'Merry Christmas!'], ['es', 'Spanisch', '¡Feliz Navidad!'],
-    ['fr', 'Französisch', 'Joyeux Noël !'], ['it', 'Italienisch', 'Buon Natale!']
+    ['de', 'Deutsch', 'Frohe Weihnachten!', 'Danke, weiter geht’s'], ['en', 'Englisch', 'Merry Christmas!', 'Thanks, let’s carry on!'],
+    ['es', 'Spanisch', '¡Feliz Navidad!', 'Gracias, ¡seguimos!'], ['fr', 'Französisch', 'Joyeux Noël !', 'Merci, on continue !'],
+    ['it', 'Italienisch', 'Buon Natale!', 'Grazie, andiamo avanti!']
   ];
 
   function punkt(x, y, r, farbe, extra) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + farbe + '" ' + (extra || '') + '/>'; }
@@ -1715,7 +1716,8 @@ ausHash();
     [4, 272, 1, hoch('#009246', '#ffffff', '#ce2b37')]
   ];
   var geschenke = FLAGGEN.map(function (f) {
-    return '<g transform="translate(' + f[1] + ' ' + (271 - 22 * f[2]) + ') scale(' + f[2] + ')"><g class="xm-paket" data-s="' + f[0] + '">' + f[3] +
+    return '<g transform="translate(' + f[1] + ' ' + (271 - 22 * f[2]) + ') scale(' + f[2] + ')" class="xm-flagge" data-s="' + f[0] + '" style="cursor:pointer"><rect x="-3" y="-11" width="38" height="36" fill="transparent"/>' +
+      '<g class="xm-paket" data-s="' + f[0] + '">' + f[3] +
       '<rect width="32" height="22" rx="1.5" fill="none" stroke="#1b2352" stroke-opacity=".35"/>' +
       '<path d="M16 0C11 -8 6 -5 9 -1.5C11 0 14 0 16 0C18 0 21 0 23 -1.5C26 -5 21 -8 16 0Z" fill="#ffd76a" stroke="#c99a2e" stroke-width=".7"/></g></g>';
   }).join('');
@@ -1750,7 +1752,7 @@ ausHash();
     '#xmas .xm-titel span.xm-weg{opacity:0;transform:translateY(10px)}' +
     '#xmas .xm-sprache{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#aebbe8;min-height:1.4em}' +
     '#xmas .xm-text{font-size:clamp(1rem,3.4vw,1.25rem);line-height:1.5;margin:0 auto 18px;max-width:30em;color:#e9efff}' +
-    '#xmas button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:13px 28px;min-height:48px;border-radius:999px;background:#ffd86b;color:#1b2352;font-weight:700;font-size:1.05rem;box-shadow:0 4px 18px rgba(255,205,80,.4)}' +
+    '#xmas button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:13px 28px;min-height:48px;min-width:15em;text-align:center;border-radius:999px;background:#ffd86b;color:#1b2352;font-weight:700;font-size:1.05rem;box-shadow:0 4px 18px rgba(255,205,80,.4)}' +
     '#xmas button:focus-visible{outline:3px solid #fff;outline-offset:3px}' +
     '#xmas canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}' +
     '#xmas .xm-fk{animation:xm-fk 1.9s ease-in-out infinite alternate}' +
@@ -1773,7 +1775,7 @@ ausHash();
   box.setAttribute('aria-label', 'Frohe Weihnachten!');
   box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="xm-box">' +
     '<div class="xm-titel" aria-hidden="true"><span>Frohe Weihnachten!</span></div><div class="xm-sprache" aria-hidden="true">Deutsch</div>' + bild +
-    '<p class="xm-text">Schöne Feiertage, erholsame Ferien und ganz viel Freude!<br><small>✨ Tippe einmal auf den Baum ✨</small></p>' +
+    '<p class="xm-text">Schöne Feiertage, erholsame Ferien und ganz viel Freude!<br><small>✨ Tippe auf den Baum oder auf eine Flagge ✨</small></p>' +
     '<button type="button">Danke, weiter geht’s</button></div>';
 
   var vorher = document.activeElement, ueberlauf = document.documentElement.style.overflow;
@@ -1816,29 +1818,39 @@ ausHash();
     if (!ruhig && flocken.length < 500) for (var m = 0; m < 90; m++) flocken.push(neueFlocke(true, true));
   });
 
-  /* Die Überschrift wandert durch die Sprachen, darunter steht die Sprache. */
-  var titel = box.querySelector('.xm-titel span'), sprache = box.querySelector('.xm-sprache');
-  var pakete = box.querySelectorAll('.xm-paket'), jetzt = 0, takt = 0, warten = 0;
-  function huepfen() { for (var k = 0; k < pakete.length; k++) pakete[k].classList.toggle('xm-dran', +pakete[k].getAttribute('data-s') === jetzt); }
-  huepfen();
-  if (!ruhig) takt = setInterval(function () {
-    titel.className = 'xm-weg';
-    warten = setTimeout(function () {
-      jetzt = (jetzt + 1) % GRUESSE.length;
-      huepfen();
-      var g = GRUESSE[jetzt];
-      titel.textContent = g[2];
-      titel.lang = g[0];
-      sprache.textContent = g[1];
-      titel.className = '';
-    }, 260);
-  }, 2200);
+  /* Gruß und Knopf wandern durch die Sprachen. Mit der Maus auf einer Flagge (oder durch Antippen) wählt man selbst. */
+  var titel = box.querySelector('.xm-titel span'), sprache = box.querySelector('.xm-sprache'), taste_weiter = box.querySelector('button');
+  var pakete = box.querySelectorAll('.xm-paket'), jetzt = 0, takt = 0, warten = 0, pause = 0, ueber = false;
+  function zeige(n) {
+    jetzt = n;
+    var g = GRUESSE[n];
+    titel.textContent = g[2]; titel.lang = g[0]; titel.className = '';
+    sprache.textContent = g[1];
+    taste_weiter.textContent = g[3]; taste_weiter.lang = g[0];
+    for (var k = 0; k < pakete.length; k++) pakete[k].classList.toggle('xm-dran', +pakete[k].getAttribute('data-s') === n);
+  }
+  function halt() { clearInterval(takt); clearTimeout(warten); clearTimeout(pause); titel.className = ''; }
+  function lauf() {
+    halt();
+    if (ruhig) return;
+    takt = setInterval(function () {
+      titel.className = 'xm-weg';
+      warten = setTimeout(function () { zeige((jetzt + 1) % GRUESSE.length); }, 260);
+    }, 2200);
+  }
+  Array.prototype.forEach.call(box.querySelectorAll('.xm-flagge'), function (flagge) {
+    var n = +flagge.getAttribute('data-s');
+    flagge.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') { ueber = true; halt(); zeige(n); } });
+    flagge.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { ueber = false; lauf(); } });
+    flagge.addEventListener('click', function () { halt(); zeige(n); if (!ueber) pause = setTimeout(lauf, 4000); });
+  });
+  zeige(0);
+  lauf();
 
   var knopf = box.querySelector('button');
   function zu() {
     cancelAnimationFrame(bild2);
-    clearInterval(takt);
-    clearTimeout(warten);
+    halt();
     window.removeEventListener('resize', neuMass);
     document.removeEventListener('keydown', taste, true);
     box.remove(); stil.remove();
