@@ -1662,6 +1662,12 @@ ausHash();
   var FARBEN = [['#ff5d5d', '#ffd23f', '#5ec8ff', '#ff8ad8'], ['#ffe08a', '#fff6d5', '#ffc14d', '#fff0b3'], ['#7dffb2', '#5ec8ff', '#c59bff', '#e8f6ff']];
   var palette = 0;
 
+  /* Die Sprachen der Lernpfade: Kürzel (für die Vorlesehilfe), deutscher Name, Gruß */
+  var GRUESSE = [
+    ['de', 'Deutsch', 'Frohe Weihnachten!'], ['en', 'Englisch', 'Merry Christmas!'], ['es', 'Spanisch', '¡Feliz Navidad!'],
+    ['fr', 'Französisch', 'Joyeux Noël !'], ['it', 'Italienisch', 'Buon Natale!']
+  ];
+
   function punkt(x, y, r, farbe, extra) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + farbe + '" ' + (extra || '') + '/>'; }
 
   /* Sterne am Himmel */
@@ -1720,7 +1726,10 @@ ausHash();
     '#xmas{position:fixed;inset:0;z-index:2147483000;display:flex;overflow:auto;background:radial-gradient(ellipse at 50% 115%,#3b64b0 0%,#1b2f6b 45%,#0a1236 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;animation:xm-auf .7s ease both}' +
     '#xmas .xm-box{margin:auto;padding:20px 18px 26px;width:100%;max-width:640px;box-sizing:border-box;position:relative}' +
     '#xmas svg{display:block;width:100%;max-width:520px;max-height:48vh;height:auto;margin:6px auto 10px}' +
-    '#xmas .xm-titel{font-family:Caveat,"Snell Roundhand","Segoe Script",cursive;font-weight:700;font-size:clamp(2.7rem,10vw,4.8rem);line-height:1.1;margin:0;padding:0 4px;color:#ffd86b;text-shadow:0 0 18px rgba(255,200,70,.55),0 2px 0 rgba(0,0,0,.25);animation:xm-titel 1.1s cubic-bezier(.2,1.4,.4,1) .25s both}' +
+    '#xmas .xm-titel{font-family:Caveat,"Snell Roundhand","Segoe Script",cursive;font-weight:700;font-size:clamp(2.3rem,8.5vw,4.2rem);line-height:1.1;margin:0;padding:0 4px;min-height:2.25em;display:flex;align-items:center;justify-content:center;color:#ffd86b;text-shadow:0 0 18px rgba(255,200,70,.55),0 2px 0 rgba(0,0,0,.25);animation:xm-titel 1.1s cubic-bezier(.2,1.4,.4,1) .25s both}' +
+    '#xmas .xm-titel span{display:block;transition:opacity .25s,transform .25s}' +
+    '#xmas .xm-titel span.xm-weg{opacity:0;transform:translateY(10px)}' +
+    '#xmas .xm-sprache{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#aebbe8;min-height:1.4em}' +
     '#xmas .xm-text{font-size:clamp(1rem,3.4vw,1.25rem);line-height:1.5;margin:0 auto 18px;max-width:30em;color:#e9efff}' +
     '#xmas button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:13px 28px;min-height:48px;border-radius:999px;background:#ffd86b;color:#1b2352;font-weight:700;font-size:1.05rem;box-shadow:0 4px 18px rgba(255,205,80,.4)}' +
     '#xmas button:focus-visible{outline:3px solid #fff;outline-offset:3px}' +
@@ -1740,9 +1749,9 @@ ausHash();
   box.id = 'xmas';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-labelledby', 'xm-titel');
+  box.setAttribute('aria-label', 'Frohe Weihnachten!');
   box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="xm-box">' +
-    '<div class="xm-titel" id="xm-titel" role="heading" aria-level="2">Frohe Weihnachten!</div>' + bild +
+    '<div class="xm-titel" aria-hidden="true"><span>Frohe Weihnachten!</span></div><div class="xm-sprache" aria-hidden="true">Deutsch</div>' + bild +
     '<p class="xm-text">Schöne Feiertage, erholsame Ferien und ganz viel Freude!<br><small>✨ Tippe einmal auf den Baum ✨</small></p>' +
     '<button type="button">Danke, weiter geht’s</button></div>';
 
@@ -1786,9 +1795,26 @@ ausHash();
     if (!ruhig && flocken.length < 500) for (var m = 0; m < 90; m++) flocken.push(neueFlocke(true, true));
   });
 
+  /* Die Überschrift wandert durch die Sprachen, darunter steht die Sprache. */
+  var titel = box.querySelector('.xm-titel span'), sprache = box.querySelector('.xm-sprache');
+  var jetzt = 0, takt = 0, warten = 0;
+  if (!ruhig) takt = setInterval(function () {
+    titel.className = 'xm-weg';
+    warten = setTimeout(function () {
+      jetzt = (jetzt + 1) % GRUESSE.length;
+      var g = GRUESSE[jetzt];
+      titel.textContent = g[2];
+      titel.lang = g[0];
+      sprache.textContent = g[1];
+      titel.className = '';
+    }, 260);
+  }, 2200);
+
   var knopf = box.querySelector('button');
   function zu() {
     cancelAnimationFrame(bild2);
+    clearInterval(takt);
+    clearTimeout(warten);
     window.removeEventListener('resize', neuMass);
     document.removeEventListener('keydown', taste, true);
     box.remove(); stil.remove();
