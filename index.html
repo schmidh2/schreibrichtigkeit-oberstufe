@@ -1699,6 +1699,27 @@ ausHash();
     stern += (200 + r * Math.cos(w)).toFixed(1) + ',' + (48 + r * Math.sin(w)).toFixed(1) + ' ';
   }
 
+  /* Geschenke, verpackt in den Flaggen der Sprachen. Deutsch hat zwei kleinere: Österreich und Deutschland. */
+  function feld(x, y, w, h, farbe) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + farbe + '"/>'; }
+  function quer(a, b, c, mitte) { var r = (22 - mitte) / 2; return feld(0, 0, 32, r, a) + feld(0, r, 32, mitte, b) + feld(0, r + mitte, 32, r, c); }
+  function hoch(a, b, c) { return feld(0, 0, 10.7, 22, a) + feld(10.7, 0, 10.6, 22, b) + feld(21.3, 0, 10.7, 22, c); }
+  function strich(d, farbe, breit) { return '<path d="' + d + '" stroke="' + farbe + '" stroke-width="' + breit + '" fill="none"/>'; }
+  /* [Nummer des Grußes, linker Rand, Größe, Flagge] */
+  var FLAGGEN = [
+    [0, 96, 0.75, quer('#c8102e', '#ffffff', '#c8102e', 7.4)],
+    [0, 124, 0.75, quer('#000000', '#dd0000', '#ffce00', 7.4)],
+    [1, 155, 1, '<svg width="32" height="22" viewBox="0 0 32 22">' + feld(0, 0, 32, 22, '#012169') + strich('M0 0L32 22M32 0L0 22', '#ffffff', 4.6) + strich('M0 0L32 22M32 0L0 22', '#c8102e', 1.8) +
+      strich('M16 0V22M0 11H32', '#ffffff', 7.4) + strich('M16 0V22M0 11H32', '#c8102e', 4.4) + '</svg>'],
+    [2, 194, 1, quer('#aa151b', '#f1bf00', '#aa151b', 11)],
+    [3, 233, 1, hoch('#0055a4', '#ffffff', '#ef4135')],
+    [4, 272, 1, hoch('#009246', '#ffffff', '#ce2b37')]
+  ];
+  var geschenke = FLAGGEN.map(function (f) {
+    return '<g transform="translate(' + f[1] + ' ' + (271 - 22 * f[2]) + ') scale(' + f[2] + ')"><g class="xm-paket" data-s="' + f[0] + '">' + f[3] +
+      '<rect width="32" height="22" rx="1.5" fill="none" stroke="#1b2352" stroke-opacity=".35"/>' +
+      '<path d="M16 0C11 -8 6 -5 9 -1.5C11 0 14 0 16 0C18 0 21 0 23 -1.5C26 -5 21 -8 16 0Z" fill="#ffd76a" stroke="#c99a2e" stroke-width=".7"/></g></g>';
+  }).join('');
+
   var bild =
     '<svg viewBox="0 0 400 290" aria-hidden="true" focusable="false">' +
     himmel +
@@ -1716,9 +1737,7 @@ ausHash();
       '</g>' + girlande + lichter +
       '<polygon class="xm-stern" points="' + stern + '" fill="#ffd84d" stroke="#fff3b0" stroke-width="1.5"/>' +
     '</g>' +
-    '<g><rect x="132" y="242" width="32" height="24" rx="2" fill="#d8434e"/><path d="M148 242V266M132 252H164" stroke="#ffd76a" stroke-width="4"/>' +
-      '<rect x="232" y="247" width="38" height="20" rx="2" fill="#3f7fd4"/><path d="M251 247V267M232 255H270" stroke="#f5f8ff" stroke-width="4"/>' +
-      '<rect x="264" y="254" width="22" height="17" rx="2" fill="#2f9d6a"/><path d="M275 254V271" stroke="#ffd76a" stroke-width="3.5"/></g>' +
+    geschenke +
     '</svg>';
 
   var stil = document.createElement('style');
@@ -1737,6 +1756,8 @@ ausHash();
     '#xmas .xm-fk{animation:xm-fk 1.9s ease-in-out infinite alternate}' +
     '#xmas .xm-stern{transform-origin:200px 48px;animation:xm-stern 2.4s ease-in-out infinite;filter:drop-shadow(0 0 7px #ffd84d)}' +
     '#xmas .xm-schnuppe{animation:xm-schnuppe 5s ease-in 1.2s infinite;opacity:0}' +
+    '#xmas .xm-paket{transition:transform .35s cubic-bezier(.3,1.8,.5,1),filter .35s}' +
+    '#xmas .xm-paket.xm-dran{transform:translateY(-9px);filter:drop-shadow(0 0 5px #ffe08a)}' +
     '@keyframes xm-auf{from{opacity:0}to{opacity:1}}' +
     '@keyframes xm-titel{from{opacity:0;transform:translateY(24px) scale(.8)}to{opacity:1;transform:none}}' +
     '@keyframes xm-fk{from{opacity:1}to{opacity:.25}}' +
@@ -1797,11 +1818,14 @@ ausHash();
 
   /* Die Überschrift wandert durch die Sprachen, darunter steht die Sprache. */
   var titel = box.querySelector('.xm-titel span'), sprache = box.querySelector('.xm-sprache');
-  var jetzt = 0, takt = 0, warten = 0;
+  var pakete = box.querySelectorAll('.xm-paket'), jetzt = 0, takt = 0, warten = 0;
+  function huepfen() { for (var k = 0; k < pakete.length; k++) pakete[k].classList.toggle('xm-dran', +pakete[k].getAttribute('data-s') === jetzt); }
+  huepfen();
   if (!ruhig) takt = setInterval(function () {
     titel.className = 'xm-weg';
     warten = setTimeout(function () {
       jetzt = (jetzt + 1) % GRUESSE.length;
+      huepfen();
       var g = GRUESSE[jetzt];
       titel.textContent = g[2];
       titel.lang = g[0];
